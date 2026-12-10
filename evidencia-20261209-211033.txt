@@ -1,0 +1,56 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209211033
+Nombre de usuario: SEVAS\sebas
+Usuario RunAs: SEVAS\sebas
+Nombre de la configuración: 
+Máquina: SEVAS (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Id. de proceso: 4092
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+La transcripción ha comenzado. El archivo de salida es .\evidencia-20261209-211033.txt
+PS C:\Users\sebas\OneDrive\Documents\Programacion en red\Proyecto_codigos> function Probar-Api {
+    param(
+        [string]$Ruta,
+        [string]$Metodo = "GET",
+        [hashtable]$Datos
+    )
+
+    $opciones = @("-sS", "-i", "--max-time", "10", "--cacert", $cert,
+                  "-X", $Metodo, "$base$Ruta")
+    $temporal = $null
+    try {
+        if ($null -ne $Datos) {
+            $temporal = [IO.Path]::GetTempFileName()
+            $json = $Datos | ConvertTo-Json -Compress
+            [IO.File]::WriteAllText($temporal, $json, [Text.UTF8Encoding]::new($false))
+            $opciones += @("-H", "Content-Type: application/json",
+                           "--data-binary", "@$temporal")
+        }
+        curl.exe @opciones
+    } finally {
+        if ($temporal) { Remove-Item -LiteralPath $temporal }
+    }
+}
+PS C:\Users\sebas\OneDrive\Documents\Programacion en red\Proyecto_codigos> $salidaTCP = py agente_tcp.py --nodo PC-LAB-01 --tipo evidencia "Caso 1 - Alerta TCP"
+PS C:\Users\sebas\OneDrive\Documents\Programacion en red\Proyecto_codigos> $salidaTCP
+Alerta registrada. Folio 1.
+PS C:\Users\sebas\OneDrive\Documents\Programacion en red\Proyecto_codigos> $folioTCP = [regex]::Match(($salidaTCP -join " "), 'Folio (\d+)').Groups[1].Value
+PS C:\Users\sebas\OneDrive\Documents\Programacion en red\Proyecto_codigos> Probar-Api "/incidencias/$folioTCP"
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.14.7
+Date: Thu, 10 Dec 2026 03:11:22 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 163
+Cache-Control: no-store
+
+{"nodo_id": "PC-LAB-01", "estado": "abierta", "tipo": "evidencia", "descripcion": "Caso 1 - Alerta TCP
+", "folio": 1, "fecha_registro": "2026-12-10T03:11:19+00:00"}
